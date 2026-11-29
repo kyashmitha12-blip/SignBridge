@@ -1,0 +1,10 @@
+{
+  "classes": [
+    "Hello",
+    "Namaste",
+    "Thank You"
+  ],
+  "algorithm": "RandomForest",
+  "accuracy": 1.0,
+  "feature_dim": 83
+}
