@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { islApi } from '../api/backend'
 import type { ISLSign } from '../api/types'
@@ -53,5 +53,21 @@ describe('TextToSign video player', () => {
     await waitFor(() => {
       expect(container.querySelector('video')).toHaveAttribute('src', 'https://example.com/namaste.mp4')
     })
+  })
+
+  it('uses an official ISLRTC reference if a seeded direct video is unavailable', async () => {
+    vi.mocked(islApi.listSigns).mockResolvedValue([
+      { ...sign, sign_name: 'Hello', video_url: 'https://example.com/hello.mp4' },
+    ])
+    const { container } = render(<TextToSign />)
+
+    await waitFor(() => expect(container.querySelector('video')).toBeInTheDocument())
+    fireEvent.error(container.querySelector('video')!)
+
+    expect(await screen.findByTitle('Greeting-I | Indian Sign Language')).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/U66xltPxeGw?rel=0',
+    )
+    expect(screen.getByText(/not a sign-specific clip/)).toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -91,11 +91,11 @@ describe('SignBridge XR frontend flows', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
     expect(nav).toBeInTheDocument()
-    expect(screen.getByText('Live Translator')).toBeInTheDocument()
-    expect(screen.getByText('Text to Sign')).toBeInTheDocument()
-    expect(screen.getByText('Emergency Board')).toBeInTheDocument()
-    expect(screen.getByText('XR 3D Studio')).toBeInTheDocument()
-    expect(screen.getByText('Dataset Trainer')).toBeInTheDocument()
+    expect(within(nav).getByText('Live Translator')).toBeInTheDocument()
+    expect(within(nav).getByText('Text to Sign')).toBeInTheDocument()
+    expect(within(nav).getByText('Emergency Board')).toBeInTheDocument()
+    expect(within(nav).getByText('XR 3D Studio')).toBeInTheDocument()
+    expect(within(nav).getByText('Dataset Trainer')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
     await waitFor(() => {

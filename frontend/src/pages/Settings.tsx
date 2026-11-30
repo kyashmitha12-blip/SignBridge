@@ -6,7 +6,7 @@ import { ErrorState } from '../components/ErrorState'
 type ThemeId = 'indigo' | 'nature' | 'contrast'
 
 const themes: Array<{ id: ThemeId; name: string; description: string }> = [
-  { id: 'indigo', name: 'Calm Indigo', description: 'Soft blue and indigo with strong text contrast.' },
+  { id: 'indigo', name: 'Studio', description: 'Airy mint and lilac accents with deep navy text.' },
   { id: 'nature', name: 'Nature', description: 'Forest green and warm neutral surfaces.' },
   { id: 'contrast', name: 'High Contrast', description: 'Black, white and bright yellow for maximum clarity.' },
 ]

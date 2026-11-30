@@ -300,36 +300,64 @@ export function XRStudio() {
     if (!sceneRef.current) return
     const { fingers, handGroup } = sceneRef.current
     const pose = SIGN_POSES[selectedPoseKey] || SIGN_POSES['Namaste']
+    const targetRotations: THREE.Euler[][] = []
 
-    // Smoothly apply finger curls
     fingers.forEach((finger: any) => {
       let curl = 0
       let spread = 0
+      const fingerTargets: THREE.Euler[] = finger.joints.map(() => new THREE.Euler())
 
       if (finger.name === 'thumb') {
         curl = pose.thumbCurl
         spread = pose.thumbSpread
-        finger.joints[0].rotation.z = -spread
-        finger.joints[0].rotation.x = curl * 1.2
-        if (finger.joints[1]) finger.joints[1].rotation.x = curl * 1.4
+        fingerTargets[0].z = -spread
+        fingerTargets[0].x = curl * 1.2
+        if (fingerTargets[1]) fingerTargets[1].x = curl * 1.4
       } else {
         if (finger.name === 'index') curl = pose.indexCurl
         if (finger.name === 'middle') curl = pose.middleCurl
         if (finger.name === 'ring') curl = pose.ringCurl
         if (finger.name === 'pinky') curl = pose.pinkyCurl
 
-        finger.joints.forEach((joint: THREE.Group, idx: number) => {
-          joint.rotation.x = curl * (idx === 0 ? 1.3 : 1.4)
+        fingerTargets.forEach((target, idx) => {
+          target.x = curl * (idx === 0 ? 1.3 : 1.4)
         })
       }
 
-      // Toggle joint visibility
       finger.markers.forEach((m: THREE.Mesh) => {
         m.visible = showJoints
       })
+      targetRotations.push(fingerTargets)
     })
 
-    handGroup.rotation.z = pose.wristYaw
+    const startRotations = fingers.map((finger: any) =>
+      finger.joints.map((joint: THREE.Group) => joint.rotation.clone())
+    )
+    const startYaw = handGroup.rotation.z
+    const startedAt = performance.now()
+    let frameId = 0
+    const animatePose = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / 260)
+      const eased = 1 - Math.pow(1 - progress, 3)
+
+      fingers.forEach((finger: any, fingerIndex: number) => {
+        finger.joints.forEach((joint: THREE.Group, jointIndex: number) => {
+          const from = startRotations[fingerIndex][jointIndex]
+          const to = targetRotations[fingerIndex][jointIndex]
+          joint.rotation.set(
+            from.x + (to.x - from.x) * eased,
+            from.y + (to.y - from.y) * eased,
+            from.z + (to.z - from.z) * eased
+          )
+        })
+      })
+      handGroup.rotation.z = startYaw + (pose.wristYaw - startYaw) * eased
+
+      if (progress < 1) frameId = requestAnimationFrame(animatePose)
+    }
+
+    frameId = requestAnimationFrame(animatePose)
+    return () => cancelAnimationFrame(frameId)
   }, [selectedPoseKey, showJoints])
 
   const activePose = SIGN_POSES[selectedPoseKey] || SIGN_POSES['Namaste']

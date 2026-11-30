@@ -12,7 +12,9 @@ const links = [
   ['Dataset Trainer', '/trainer', '🧠'],
   ['Phrasebook', '/phrasebook', '📖'],
   ['History', '/history', '🕒'],
+  ['Progress', '/progress', '📈'],
   ['Admin Console', '/admin', '⚙️'],
+  ['Profile', '/profile', '👤'],
   ['Settings', '/settings', '🎨'],
 ]
 
@@ -60,7 +62,7 @@ export function AppLayout() {
           </div>
           <div className="topbar-right">
             <span className="isl-badge">ISL Active</span>
-            <span className="topbar-user">{user?.full_name || user?.email}</span>
+            <NavLink className="topbar-user" to="/profile">{user?.full_name || user?.email}</NavLink>
           </div>
         </header>
         <Outlet />

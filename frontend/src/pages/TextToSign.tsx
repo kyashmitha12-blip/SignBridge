@@ -6,6 +6,19 @@ import { ErrorState } from '../components/ErrorState'
 
 const CATEGORIES = ['All', 'Greetings', 'Emergency', 'Everyday', 'Alphabet', 'Numbers', 'Communication']
 const ISLRTC_GREETINGS_VIDEO_URL = 'https://www.youtube.com/watch?v=5vHmvYA8Z6Q'
+const ISLRTC_REFERENCE_VIDEOS: Record<string, { id: string; title: string }> = {
+  hello: { id: 'U66xltPxeGw', title: 'Greeting-I | Indian Sign Language' },
+  'thank you': { id: 'HT5VidjmJ9o', title: 'Greetings and communicative phrases | Indian Sign Language' },
+  welcome: { id: 'U66xltPxeGw', title: 'Greeting-I | Indian Sign Language' },
+  yes: { id: 'HT5VidjmJ9o', title: 'Greetings and communicative phrases | Indian Sign Language' },
+  no: { id: 'HT5VidjmJ9o', title: 'Greetings and communicative phrases | Indian Sign Language' },
+  please: { id: 'HT5VidjmJ9o', title: 'Greetings and communicative phrases | Indian Sign Language' },
+  help: { id: 'gOyIdF7FRH0', title: 'Emergency Medical Services | Indian Sign Language' },
+  emergency: { id: 'gOyIdF7FRH0', title: 'Emergency Medical Services | Indian Sign Language' },
+  doctor: { id: 'FUE2HWmUIS8', title: 'Conversation between doctor and patient | Indian Sign Language' },
+  food: { id: 'TFLz5Antqq4', title: 'Food items | Indian Sign Language' },
+  water: { id: '8d9fZ6SePeI', title: 'Bottled water | Indian Sign Language' },
+}
 
 function getYouTubeEmbedUrl(videoUrl: string | null | undefined): string | null {
   if (!videoUrl) return null
@@ -44,6 +57,9 @@ export function TextToSign() {
   const [error, setError] = useState('')
   const videoRef = useRef<HTMLVideoElement>(null)
   const youtubeEmbedUrl = getYouTubeEmbedUrl(activeSign?.video_url)
+  const referenceVideo = activeSign
+    ? ISLRTC_REFERENCE_VIDEOS[activeSign.sign_name.toLowerCase()]
+    : undefined
 
   const loadSigns = async () => {
     setLoading(true)
@@ -51,9 +67,13 @@ export function TextToSign() {
     try {
       const data = await islApi.listSigns(selectedCategory, searchQuery)
       setSigns(data)
-      if (data.length > 0 && !activeSign) {
-        setActiveSign(data[0])
-      }
+      setActiveSign(current =>
+        data.find(sign => sign.id === current?.id)
+        ?? data.find(sign => sign.sign_name.toLowerCase() === 'namaste')
+        ?? data.find(sign => getYouTubeEmbedUrl(sign.video_url))
+        ?? data[0]
+        ?? null,
+      )
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Unable to load ISL signs.')
     } finally {
@@ -204,6 +224,14 @@ export function TextToSign() {
                 onError={() => setVideoError(true)}
                 className="sign-video"
               />
+            ) : videoError && referenceVideo ? (
+              <iframe
+                className="sign-video"
+                src={`https://www.youtube-nocookie.com/embed/${referenceVideo.id}?rel=0`}
+                title={referenceVideo.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
             ) : (
               <div className="static-visual-sign">
                 <div className="sign-avatar-icon">🤟</div>
@@ -220,6 +248,12 @@ export function TextToSign() {
               </div>
             )}
           </div>
+          {videoError && referenceVideo && (
+            <p className="translation-sub video-reference-note">
+              This seeded video link is unavailable. Showing an official ISLRTC learning reference (not a sign-specific clip).
+              {' '}<a href={`https://www.youtube.com/watch?v=${referenceVideo.id}`} target="_blank" rel="noreferrer">Open on YouTube</a>.
+            </p>
+          )}
           {youtubeEmbedUrl && activeSign?.video_url === ISLRTC_GREETINGS_VIDEO_URL && activeSign.sign_name === 'Namaste' && (
             <p className="translation-sub">
               Official ISLRTC lesson: <a href={activeSign.video_url ?? undefined} target="_blank" rel="noreferrer">greetings and salutations</a>.

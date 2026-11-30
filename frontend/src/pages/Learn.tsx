@@ -146,7 +146,7 @@ export function LearnCurriculum() {
               {mode === 'study' && (
                 <div className="study-card">
                   <div className="study-nav">
-                    <span>Sign {currentCardIndex + 1} of {activeLesson.sign_names.length}</span>
+                    <span>Studying {activeLesson.sign_names[currentCardIndex]} · {currentCardIndex + 1} of {activeLesson.sign_names.length}</span>
                     <div className="button-group">
                       <button
                         className="button button-quiet"
@@ -165,8 +165,25 @@ export function LearnCurriculum() {
                     </div>
                   </div>
 
-                  <div className="sign-flashcard">
-                    <div className="card-illustration">🤟</div>
+                  <div className="lesson-sign-picker" role="group" aria-label="All signs in this lesson">
+                    {activeLesson.sign_names.map((signName, index) => (
+                      <button
+                        key={`${activeLesson.id}-${signName}`}
+                        className={`lesson-sign-choice ${currentCardIndex === index ? 'active' : ''}`}
+                        type="button"
+                        aria-pressed={currentCardIndex === index}
+                        onClick={() => setCurrentCardIndex(index)}
+                      >
+                        <span>Sign {String(index + 1).padStart(2, '0')}</span>
+                        <strong>{signName}</strong>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="sign-flashcard" key={`${activeLesson.id}-${currentCardIndex}`}>
+                    <div className="card-illustration sign-number" aria-hidden="true">
+                      {String(currentCardIndex + 1).padStart(2, '0')}
+                    </div>
                     <h3>{activeLesson.sign_names[currentCardIndex]}</h3>
                     <p>Indian Sign Language Core Vocabulary</p>
                     <div className="instruction-box">
